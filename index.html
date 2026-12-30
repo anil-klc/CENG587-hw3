@@ -1,0 +1,885 @@
+<!DOCTYPE html>
+<html xmlns="http://www.w3.org/1999/xhtml" lang="" xml:lang="">
+<head>
+  <meta charset="utf-8" />
+  <meta name="generator" content="pandoc" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes" />
+  <title>Comparing Three Tone Mapping Operators on Debevec's HDR Images
+and my iPhone 13</title>
+  <style>
+    /* Default styles provided by pandoc.
+    ** See https://pandoc.org/MANUAL.html#variables-for-html for config info.
+    */
+    html {
+      color: #1a1a1a;
+      background-color: #fdfdfd;
+    }
+    body {
+      margin: 0 auto;
+      max-width: 36em;
+      padding-left: 50px;
+      padding-right: 50px;
+      padding-top: 50px;
+      padding-bottom: 50px;
+      hyphens: auto;
+      overflow-wrap: break-word;
+      text-rendering: optimizeLegibility;
+      font-kerning: normal;
+    }
+    @media (max-width: 600px) {
+      body {
+        font-size: 0.9em;
+        padding: 12px;
+      }
+      h1 {
+        font-size: 1.8em;
+      }
+    }
+    @media print {
+      html {
+        background-color: white;
+      }
+      body {
+        background-color: transparent;
+        color: black;
+        font-size: 12pt;
+      }
+      p, h2, h3 {
+        orphans: 3;
+        widows: 3;
+      }
+      h2, h3, h4 {
+        page-break-after: avoid;
+      }
+    }
+    p {
+      margin: 1em 0;
+    }
+    a {
+      color: #1a1a1a;
+    }
+    a:visited {
+      color: #1a1a1a;
+    }
+    img {
+      max-width: 100%;
+    }
+    svg {
+      height: auto;
+      max-width: 100%;
+    }
+    h1, h2, h3, h4, h5, h6 {
+      margin-top: 1.4em;
+    }
+    h5, h6 {
+      font-size: 1em;
+      font-style: italic;
+    }
+    h6 {
+      font-weight: normal;
+    }
+    ol, ul {
+      padding-left: 1.7em;
+      margin-top: 1em;
+    }
+    li > ol, li > ul {
+      margin-top: 0;
+    }
+    blockquote {
+      margin: 1em 0 1em 1.7em;
+      padding-left: 1em;
+      border-left: 2px solid #e6e6e6;
+      color: #606060;
+    }
+    code {
+      font-family: Menlo, Monaco, Consolas, 'Lucida Console', monospace;
+      font-size: 85%;
+      margin: 0;
+      hyphens: manual;
+    }
+    pre {
+      margin: 1em 0;
+      overflow: auto;
+    }
+    pre code {
+      padding: 0;
+      overflow: visible;
+      overflow-wrap: normal;
+    }
+    .sourceCode {
+     background-color: transparent;
+     overflow: visible;
+    }
+    hr {
+      border: none;
+      border-top: 1px solid #1a1a1a;
+      height: 1px;
+      margin: 1em 0;
+    }
+    table {
+      margin: 1em 0;
+      border-collapse: collapse;
+      width: 100%;
+      overflow-x: auto;
+      display: block;
+      font-variant-numeric: lining-nums tabular-nums;
+    }
+    table caption {
+      margin-bottom: 0.75em;
+    }
+    tbody {
+      margin-top: 0.5em;
+      border-top: 1px solid #1a1a1a;
+      border-bottom: 1px solid #1a1a1a;
+    }
+    th {
+      border-top: 1px solid #1a1a1a;
+      padding: 0.25em 0.5em 0.25em 0.5em;
+    }
+    td {
+      padding: 0.125em 0.5em 0.25em 0.5em;
+    }
+    header {
+      margin-bottom: 4em;
+      text-align: center;
+    }
+    #TOC li {
+      list-style: none;
+    }
+    #TOC ul {
+      padding-left: 1.3em;
+    }
+    #TOC > ul {
+      padding-left: 0;
+    }
+    #TOC a:not(:hover) {
+      text-decoration: none;
+    }
+    code{white-space: pre-wrap;}
+    span.smallcaps{font-variant: small-caps;}
+    div.columns{display: flex; gap: min(4vw, 1.5em);}
+    div.column{flex: auto; overflow-x: auto;}
+    div.hanging-indent{margin-left: 1.5em; text-indent: -1.5em;}
+    /* The extra [class] is a hack that increases specificity enough to
+       override a similar rule in reveal.js */
+    ul.task-list[class]{list-style: none;}
+    ul.task-list li input[type="checkbox"] {
+      font-size: inherit;
+      width: 0.8em;
+      margin: 0 0.8em 0.2em -1.6em;
+      vertical-align: middle;
+    }
+  </style>
+  <style>
+  body{max-width:820px;margin:2rem auto;padding:0 16px;font-family:-apple-system,"Segoe UI",Helvetica,Arial,sans-serif;line-height:1.55;color:#1a1a1a}
+  img{max-width:100%;height:auto}
+  table{border-collapse:collapse;margin:1rem 0;font-size:.92em;display:block;overflow-x:auto}
+  th,td{border:1px solid #ccc;padding:4px 9px;text-align:left}
+  th{background:#f3f3f1}
+  pre{background:#f6f6f4;padding:10px 12px;overflow-x:auto}
+  code{font-family:Menlo,Consolas,monospace;font-size:.92em}
+  </style>
+</head>
+<body>
+<h1
+id="comparing-three-tone-mapping-operators-on-debevecs-hdr-images-and-my-iphone-13">Comparing
+Three Tone Mapping Operators on Debevec’s HDR Images and my iPhone
+13</h1>
+<p><em>CENG 587 High Dynamic Range Imaging, Homework 3, Anıl
+Kılıç</em></p>
+<p>For this homework I compared three tone mapping operators. The
+homework asks for operators whose source code is available so that they
+do not have to be implemented again. The photo module of OpenCV has
+three classic operators with open source code, so I selected them:</p>
+<ol type="1">
+<li><strong>Drago et al. (2003)</strong>, “Adaptive Logarithmic Mapping
+For Displaying High Contrast Scenes”. It is a global operator: every
+pixel goes through the same curve.</li>
+<li><strong>Reinhard and Devlin (2005)</strong>, “Dynamic Range
+Reduction Inspired by Photoreceptor Physiology”. It is based on a model
+of the photoreceptors of the eye and it can be global, local or
+something in between.</li>
+<li><strong>Mantiuk et al. (2006)</strong>, “A Perceptual Framework for
+Contrast Processing of High Dynamic Range Images”. It works on the
+contrast of the image instead of the pixel values.</li>
+</ol>
+<p>I did not implement the operators. I called them from Python and read
+their C++ source code in OpenCV to understand what every parameter does.
+This turned out to be important since the OpenCV versions are not
+exactly the methods of the papers.</p>
+<p>In this post I first explain the three operators in short and how I
+ran them. Then I show the parameters, the running times and the results
+on six HDR images of Paul Debevec with zoomed crops. The last part is
+the tone mapping of two HDR images that I made with my own phone in the
+first two homeworks. One of them was made with camera response recovery
+and the other one with deghosting.</p>
+<p><strong>Contents</strong></p>
+<ol type="1">
+<li>The three operators in short</li>
+<li>Implementation</li>
+<li>The HDR images</li>
+<li>Parameters</li>
+<li>Running times</li>
+<li>Difficulties I faced</li>
+<li>Results</li>
+<li>My phone: iPhone 13</li>
+<li>Limitations and conclusion</li>
+</ol>
+<hr />
+<h2 id="the-three-operators-in-short">1. The three operators in
+short</h2>
+<p>An HDR image stores the radiance of the scene. The darkest and the
+brightest pixels of the images in this post are 10 to 28 stops apart,
+which means a ratio of 1000 to 250 million. A display can only show a
+ratio of a few hundred. A tone mapping operator has to map the radiance
+to the display so that both the dark and the bright parts are visible
+and the image still looks natural.</p>
+<p><img src="figures/memorial_exposures.jpg"
+alt="The memorial image at three exposures" /></p>
+<p><em>The memorial image shown with three exposures 4 stops apart. No
+single exposure shows both the round window and the dark wooden
+ceiling.</em></p>
+<p>All three operators of OpenCV work on the luminance
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>L</mi><annotation encoding="application/x-tex">L</annotation></semantics></math>
+of the image. Before the operator the image is scaled so that its
+darkest value is 0 and its brightest value is 1. After the operator the
+result is scaled again to 0 and 1 and a display gamma is applied:
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msubsup><mi>L</mi><mrow><mi>o</mi><mi>u</mi><mi>t</mi></mrow><mrow><mn>1</mn><mi>/</mi><mi>γ</mi></mrow></msubsup><annotation encoding="application/x-tex">L_{out}^{1/\gamma}</annotation></semantics></math>
+with
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>γ</mi><mo>=</mo><mn>2.2</mn></mrow><annotation encoding="application/x-tex">\gamma = 2.2</annotation></semantics></math>.</p>
+<h3 id="drago-et-al.-2003">1.1 Drago et al. 2003</h3>
+<p>Drago et al. compress the luminance with a logarithm. A logarithm
+with base 10 compresses the bright values well but makes the dark values
+too dark. A logarithm with base 2 keeps more contrast in the dark values
+but does not compress enough. Thus the base changes from 2 for the
+darkest pixels to 10 for the brightest pixel. In OpenCV the luminance is
+first divided by its log average
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>L</mi><mrow><mi>a</mi><mi>v</mi><mi>g</mi></mrow></msub><annotation encoding="application/x-tex">L_{avg}</annotation></semantics></math>
+and then:</p>
+<p><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>L</mi><mi>d</mi></msub><mo>=</mo><mfrac><mrow><mrow><mi mathvariant="normal">ln</mi><mo>&#8289;</mo></mrow><mo stretchy="false" form="prefix">(</mo><mi>L</mi><mo>+</mo><mn>1</mn><mo stretchy="false" form="postfix">)</mo></mrow><mrow><mrow><mi mathvariant="normal">ln</mi><mo>&#8289;</mo></mrow><mrow><mo stretchy="true" form="prefix">(</mo><mn>2</mn><mo>+</mo><mn>8</mn><msup><mrow><mo stretchy="true" form="prefix">(</mo><mfrac><mi>L</mi><msub><mi>L</mi><mrow><mi>m</mi><mi>a</mi><mi>x</mi></mrow></msub></mfrac><mo stretchy="true" form="postfix">)</mo></mrow><mrow><mrow><mi mathvariant="normal">ln</mi><mo>&#8289;</mo></mrow><mi>b</mi><mi>/</mi><mrow><mi mathvariant="normal">ln</mi><mo>&#8289;</mo></mrow><mn>0.5</mn></mrow></msup><mo stretchy="true" form="postfix">)</mo></mrow></mrow></mfrac></mrow><annotation encoding="application/x-tex">L_d = \frac{\ln(L + 1)}{\ln\left(2 + 8 \left(\frac{L}{L_{max}}\right)^{\ln b / \ln 0.5}\right)}</annotation></semantics></math></p>
+<p>The bias
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>b</mi><annotation encoding="application/x-tex">b</annotation></semantics></math>
+controls how fast the base changes. The paper suggests 0.85. Since the
+same curve is used for every pixel it is a global operator. The colors
+are kept with the ratio of each channel to the luminance:
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>C</mi><mrow><mi>o</mi><mi>u</mi><mi>t</mi></mrow></msub><mo>=</mo><mo stretchy="false" form="prefix">(</mo><mi>C</mi><mi>/</mi><mi>L</mi><msup><mo stretchy="false" form="postfix">)</mo><mi>s</mi></msup><mspace width="0.167em"></mspace><msub><mi>L</mi><mi>d</mi></msub></mrow><annotation encoding="application/x-tex">C_{out} = (C / L)^s \, L_d</annotation></semantics></math>
+where
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>s</mi><annotation encoding="application/x-tex">s</annotation></semantics></math>
+is the saturation.</p>
+<h3 id="reinhard-and-devlin-2005">1.2 Reinhard and Devlin 2005</h3>
+<p>This operator models the photoreceptors of the eye. A photoreceptor
+responds to the light
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>I</mi><annotation encoding="application/x-tex">I</annotation></semantics></math>
+with
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>I</mi><mi>/</mi><mo stretchy="false" form="prefix">(</mo><mi>I</mi><mo>+</mo><mi>σ</mi><mo stretchy="false" form="postfix">)</mo></mrow><annotation encoding="application/x-tex">I / (I + \sigma)</annotation></semantics></math>
+where
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>σ</mi><annotation encoding="application/x-tex">\sigma</annotation></semantics></math>
+depends on the light that it is adapted to. In OpenCV every color
+channel
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>C</mi><annotation encoding="application/x-tex">C</annotation></semantics></math>
+is mapped separately:</p>
+<p><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>C</mi><mrow><mi>o</mi><mi>u</mi><mi>t</mi></mrow></msub><mo>=</mo><mfrac><mi>C</mi><mrow><mi>C</mi><mo>+</mo><mo stretchy="false" form="prefix">(</mo><mi>f</mi><mspace width="0.167em"></mspace><msub><mi>I</mi><mi>a</mi></msub><msup><mo stretchy="false" form="postfix">)</mo><mi>m</mi></msup></mrow></mfrac></mrow><annotation encoding="application/x-tex">C_{out} = \frac{C}{C + (f \, I_a)^m}</annotation></semantics></math></p>
+<p>Here
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>f</mi><mo>=</mo><msup><mi>e</mi><mrow><mi>−</mi><mtext mathvariant="italic">𝑖𝑛𝑡𝑒𝑛𝑠𝑖𝑡𝑦</mtext></mrow></msup></mrow><annotation encoding="application/x-tex">f = e^{-\textit{intensity}}</annotation></semantics></math>
+controls the brightness and
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>m</mi><annotation encoding="application/x-tex">m</annotation></semantics></math>
+is computed from the image: it is between 0.3 and 1 and it is larger for
+images with a high key.
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>I</mi><mi>a</mi></msub><annotation encoding="application/x-tex">I_a</annotation></semantics></math>
+is the adaptation level. With <code>light_adapt</code> = 1 every pixel
+is adapted to itself (local), with <code>light_adapt</code> = 0 every
+pixel is adapted to the average of the image (global).
+<code>color_adapt</code> decides if the adaptation uses the channel
+itself or the luminance.</p>
+<h3 id="mantiuk-et-al.-2006">1.3 Mantiuk et al. 2006</h3>
+<p>Mantiuk et al. work on the contrast. The contrast is the difference
+of the log luminance between neighbouring pixels. It is computed at all
+levels of an image pyramid so both small details and large regions are
+included. The contrast is converted to a response of the visual system,
+it is made smaller and converted back. Then a new image is found whose
+contrasts are the new contrasts. This is a large linear system which
+OpenCV solves with the conjugate gradient method (at most 100
+iterations). The colors are kept like in Drago et al.</p>
+<p>In the paper the response function of the visual system is not a
+simple curve. Small contrasts are kept while large contrasts are
+compressed which makes it a local operator. In OpenCV the response is a
+power function. I explain in Section 6.4 why this makes the OpenCV
+version a global operator in practice.</p>
+<h2 id="implementation">2. Implementation</h2>
+<p>Everything is written in Python. I used <strong>OpenCV</strong> for
+reading the HDR files and for the three operators,
+<strong>NumPy</strong> for the arrays and <strong>Pillow</strong> for
+saving the images and making the figures. I did not use any GUI
+tool.</p>
+<table>
+<colgroup>
+<col style="width: 50%" />
+<col style="width: 50%" />
+</colgroup>
+<thead>
+<tr>
+<th>File</th>
+<th>What it does</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>common.py</code></td>
+<td>reading <code>.hdr</code> files, the list of images, the linear
+view, saving PNG files</td>
+</tr>
+<tr>
+<td><code>tonemappers.py</code></td>
+<td>the three operators with their parameters, runs them on one
+image</td>
+</tr>
+<tr>
+<td><code>experiments.py</code></td>
+<td>runs everything, measures the running times and makes the tables and
+figures of this post</td>
+</tr>
+</tbody>
+</table>
+<p>One image can be tone mapped like this:</p>
+<pre><code>python tonemappers.py data/debevec/memorial.hdr
+python experiments.py      # all images, running times, figures and tables</code></pre>
+<p>The steps are simple. The <code>.hdr</code> file is read with OpenCV
+and converted from BGR to RGB. The pixels that are black in all channels
+are replaced with the smallest value of the image (Section 6.2). Then
+the operator is called and the result is saved as PNG. The result is
+already gamma corrected so nothing else is applied.</p>
+<p><strong>The linear view.</strong> As a reference the first image of
+every figure shows what a single exposure would look like. The image is
+scaled so that its log average luminance becomes 0.18, everything above
+1 is clipped and gamma 2.2 is applied. This is not a tone mapping
+operator. It shows which parts are lost without tone mapping.</p>
+<p><strong>The source code.</strong> The operators are in
+<code>modules/photo/src/tonemap.cpp</code> of the OpenCV repository. The
+formulas in Section 1 are taken from this file and not from the papers
+since they are what was actually run.</p>
+<h2 id="the-hdr-images">3. The HDR images</h2>
+<p>I used six radiance maps from the web page of Paul Debevec and my two
+phone images.</p>
+<p><img src="figures/overview.jpg" alt="The 8 HDR images" /></p>
+<p><em>The 8 HDR images (tone mapped with Drago et al.). The last two
+are my phone images.</em></p>
+<table>
+<thead>
+<tr>
+<th>Image</th>
+<th>Size</th>
+<th>Range (stops)</th>
+<th>1st to 99th percentile (stops)</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>memorial</td>
+<td>512 × 768</td>
+<td>18.4</td>
+<td>12.7</td>
+</tr>
+<tr>
+<td>rosette</td>
+<td>720 × 480</td>
+<td>21.9</td>
+<td>13.0</td>
+</tr>
+<tr>
+<td>nave</td>
+<td>720 × 480</td>
+<td>28.2</td>
+<td>13.5</td>
+</tr>
+<tr>
+<td>groveC</td>
+<td>720 × 480</td>
+<td>20.5</td>
+<td>11.6</td>
+</tr>
+<tr>
+<td>groveD</td>
+<td>720 × 480</td>
+<td>17.0</td>
+<td>8.5</td>
+</tr>
+<tr>
+<td>vinesunset</td>
+<td>720 × 480</td>
+<td>14.5</td>
+<td>8.2</td>
+</tr>
+<tr>
+<td>Desk (my phone)</td>
+<td>1600 × 1200</td>
+<td>9.6</td>
+<td>4.8</td>
+</tr>
+<tr>
+<td>LivingRoom (my phone)</td>
+<td>768 × 1024</td>
+<td>9.8</td>
+<td>7.5</td>
+</tr>
+</tbody>
+</table>
+<p><em>The range is between the darkest pixel that is not black and the
+brightest pixel. The last column ignores the darkest and the brightest
+1% of the pixels.</em></p>
+<p>The memorial image is the Stanford Memorial Church from the paper of
+Debevec and Malik (1997). rosette and nave are inside a church with
+bright stained glass windows. groveC and groveD are trees with the sky
+behind them and vinesunset is a sunset over a city. The two church
+images have the largest range. My phone images have about 10 stops which
+is much less.</p>
+<h2 id="parameters">4. Parameters</h2>
+<p>I used one set of parameters for all images. I did not tune them for
+each image. Gamma is 2.2 for all operators.</p>
+<table>
+<thead>
+<tr>
+<th>Operator</th>
+<th>Parameter</th>
+<th>OpenCV default</th>
+<th>Value I used</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Drago</td>
+<td>bias</td>
+<td>0.85</td>
+<td>0.85</td>
+</tr>
+<tr>
+<td></td>
+<td>saturation</td>
+<td>1.0</td>
+<td>1.0</td>
+</tr>
+<tr>
+<td>Reinhard</td>
+<td>intensity</td>
+<td>0</td>
+<td>0</td>
+</tr>
+<tr>
+<td></td>
+<td>light_adapt</td>
+<td>1.0</td>
+<td><strong>0.5</strong></td>
+</tr>
+<tr>
+<td></td>
+<td>color_adapt</td>
+<td>0</td>
+<td>0</td>
+</tr>
+<tr>
+<td>Mantiuk</td>
+<td>scale</td>
+<td>0.7</td>
+<td><strong>0.6</strong></td>
+</tr>
+<tr>
+<td></td>
+<td>saturation</td>
+<td>1.0</td>
+<td>1.0</td>
+</tr>
+</tbody>
+</table>
+<p>The figure below shows the effect of the main parameters on the
+memorial image. In each row only one parameter changes.</p>
+<p><img src="figures/memorial_parameters.jpg"
+alt="Parameters on the memorial image" /></p>
+<p><em>Effect of the parameters on the memorial image.</em></p>
+<p><strong>Drago, bias.</strong> A smaller bias makes the dark parts
+brighter and a larger bias makes them darker. The differences are small.
+I kept 0.85 which is the value of the paper.</p>
+<p><strong>Reinhard, light_adapt.</strong> This parameter changed the
+most. With the default value 1.0 the image is washed out. When every
+pixel is adapted to itself the formula becomes
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>C</mi><mi>/</mi><mo stretchy="false" form="prefix">(</mo><mi>C</mi><mo>+</mo><mo stretchy="false" form="prefix">(</mo><mi>f</mi><mi>C</mi><msup><mo stretchy="false" form="postfix">)</mo><mi>m</mi></msup><mo stretchy="false" form="postfix">)</mo></mrow><annotation encoding="application/x-tex">C / (C + (f C)^m)</annotation></semantics></math>
+which gives almost the same value for every pixel. With 0 (global) the
+contrast is the highest but the dark parts are dark. I used 0.5 which is
+half local and half global.</p>
+<p><strong>Reinhard, intensity.</strong> It only changes the overall
+brightness. The default 0 looked right.</p>
+<p><strong>Mantiuk, scale.</strong> A smaller scale compresses the
+contrast more but here it mostly changes the brightness: 0.4 is bright
+and flat while 0.8 is very dark. The best value depends on the image.
+The figure below compares the memorial image (18 stops) with my
+LivingRoom image (10 stops).</p>
+<p><img src="figures/mantiuk_scale.jpg"
+alt="Mantiuk scale on two images" /></p>
+<p><em>Mantiuk et al. with three scale values on an image with a large
+range (memorial) and a small range (LivingRoom).</em></p>
+<p>For memorial 0.4 to 0.6 looks best while for LivingRoom 0.6 to 0.8
+looks best. The default 0.7 is too dark for the Debevec images. I used
+0.6 as a compromise for all images.</p>
+<h2 id="running-times">5. Running times</h2>
+<p>The times are measured on a MacBook with an Apple M4 processor and 24
+GB of memory using Python 3.13.9, NumPy 2.3.5 and OpenCV 5.1.0. Every
+operator is run 5 times and the median is used. Every operator was run
+once before the measurements since the first calls of OpenCV are slower.
+Reading and saving the files is not included. OpenCV uses several
+threads for these operations.</p>
+<table>
+<thead>
+<tr>
+<th>Image</th>
+<th>Pixels</th>
+<th>Drago</th>
+<th>Reinhard</th>
+<th>Mantiuk</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>memorial</td>
+<td>0.39 M</td>
+<td>2.7</td>
+<td>3.7</td>
+<td>27.1</td>
+</tr>
+<tr>
+<td>rosette</td>
+<td>0.35 M</td>
+<td>2.3</td>
+<td>2.9</td>
+<td>60.3</td>
+</tr>
+<tr>
+<td>nave</td>
+<td>0.35 M</td>
+<td>2.5</td>
+<td>2.9</td>
+<td>30.8</td>
+</tr>
+<tr>
+<td>groveC</td>
+<td>0.35 M</td>
+<td>2.5</td>
+<td>3.0</td>
+<td>33.0</td>
+</tr>
+<tr>
+<td>groveD</td>
+<td>0.35 M</td>
+<td>2.4</td>
+<td>2.8</td>
+<td>32.3</td>
+</tr>
+<tr>
+<td>vinesunset</td>
+<td>0.35 M</td>
+<td>2.5</td>
+<td>2.8</td>
+<td>28.9</td>
+</tr>
+<tr>
+<td>Desk</td>
+<td>1.92 M</td>
+<td>13.3</td>
+<td>15.0</td>
+<td>170.7</td>
+</tr>
+<tr>
+<td>LivingRoom</td>
+<td>0.79 M</td>
+<td>6.4</td>
+<td>7.8</td>
+<td>91.4</td>
+</tr>
+</tbody>
+</table>
+<p><em>Running times in milliseconds.</em></p>
+<p>All three operators are fast. Drago and Reinhard take a few
+milliseconds since they go over the pixels only a few times. Their time
+grows with the number of pixels: the Desk image has 5.5 times more
+pixels than memorial and takes about 5 times longer.</p>
+<p>Mantiuk is about 10 times slower. It builds an image pyramid and
+solves a linear system with up to 100 iterations of the conjugate
+gradient method. The number of iterations depends on the image which is
+why rosette takes 60 ms while the other images of the same size take
+about 30 ms. Even the slowest case, 0.17 seconds for 1.9 megapixels, is
+fast enough for most uses.</p>
+<h2 id="difficulties-i-faced">6. Difficulties I faced</h2>
+<h3 id="two-images-could-not-be-read">6.1 Two images could not be
+read</h3>
+<p>OpenCV could not read groveC and groveD. It gave the error “missing
+image size specifier”. The size line of these files is
+<code>+X 480 +Y 720</code> while OpenCV only accepts the usual form
+<code>-Y 480 +X 720</code>. If the line is followed literally the image
+is stored column by column. I tried this first and the trees were lying
+on their side. The data is actually stored as 480 rows of 720 pixels
+from the top. Thus <code>read_hdr</code> in <code>common.py</code>
+writes the size line again in the usual form before OpenCV decodes the
+file.</p>
+<h3 id="black-pixels-give-nan">6.2 Black pixels give NaN</h3>
+<p>The first results of four Debevec images had black spots. About 0.8%
+of their pixels were NaN in all three operators. These images have a
+black border of a few columns. OpenCV keeps the colors by dividing each
+channel by the luminance. For a pixel that is black in all channels this
+is 0 / 0 = NaN. I replaced these pixels with the smallest positive value
+of the image before tone mapping. They are still black in the result but
+they do not cause NaN anymore.</p>
+<h3 id="bgr-or-rgb">6.3 BGR or RGB</h3>
+<p>OpenCV reads images in BGR order. However the tone mapping operators
+compute the luminance with <code>COLOR_RGB2GRAY</code> which expects
+RGB. If a BGR image is given directly the blue channel gets the weight
+of red (0.299) and red gets the weight of blue (0.114). The HDR tutorial
+of OpenCV also gives the BGR image directly. The result is not wrong
+enough to see immediately but the luminance is not correct. I convert
+the image to RGB after reading it.</p>
+<h3 id="the-mantiuk-results-were-murky">6.4 The Mantiuk results were
+murky</h3>
+<p>The Mantiuk results looked low in contrast and reddish in the dark
+parts, especially for the church images. Reading the source code I found
+two reasons.</p>
+<p><strong>The response function is a power function.</strong> The
+contrast
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>G</mi><annotation encoding="application/x-tex">G</annotation></semantics></math>
+is mapped with</p>
+<p><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msup><mi>G</mi><mo>′</mo></msup><mo>=</mo><msup><mrow><mo stretchy="true" form="prefix">(</mo><mtext mathvariant="italic">𝑠𝑐𝑎𝑙𝑒</mtext><mo>⋅</mo><msup><mi>G</mi><mn>0.4185</mn></msup><mo stretchy="true" form="postfix">)</mo></mrow><mrow><mn>1</mn><mi>/</mi><mn>0.4185</mn></mrow></msup><mo>=</mo><msup><mtext mathvariant="italic">𝑠𝑐𝑎𝑙𝑒</mtext><mrow><mspace width="0.167em"></mspace><mn>1</mn><mi>/</mi><mn>0.4185</mn></mrow></msup><mo>⋅</mo><mi>G</mi></mrow><annotation encoding="application/x-tex">G&#39; = \left(\textit{scale} \cdot G^{0.4185}\right)^{1/0.4185} = \textit{scale}^{\,1/0.4185} \cdot G</annotation></semantics></math></p>
+<p>Thus every contrast is multiplied by the same number. For scale 0.6
+this number is 0.295. When all contrasts are multiplied by the same
+number the solved log luminance is the old log luminance times this
+number, so the result is simply
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msup><mi>L</mi><mn>0.295</mn></msup><annotation encoding="application/x-tex">L^{0.295}</annotation></semantics></math>.
+This is a global power curve and not a local operator. To check this I
+fitted the log of the output luminance against the log of the input
+luminance. For memorial and LivingRoom the slope is 0.295 and
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msup><mi>R</mi><mn>2</mn></msup><annotation encoding="application/x-tex">R^2</annotation></semantics></math>
+is 1.000. For Drago and Reinhard the same fit does not work at all.</p>
+<p><strong>Very dark pixels are clamped.</strong> Before taking the
+logarithm OpenCV limits the luminance to at least
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msup><mn>10</mn><mrow><mi>−</mi><mn>4</mn></mrow></msup><annotation encoding="application/x-tex">10^{-4}</annotation></semantics></math>
+of the brightest pixel. All pixels darker than this get the same new
+luminance. Then their colors come only from the ratios of very small
+noisy values. In nave 96% of the pixels are darker than
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msup><mn>10</mn><mrow><mi>−</mi><mn>4</mn></mrow></msup><annotation encoding="application/x-tex">10^{-4}</annotation></semantics></math>
+of its brightest pixel. In memorial it is 43% and in my phone images it
+is 0%. This is why the dark parts of the church images are flat with
+color noise in Mantiuk et al. while my phone images look normal.</p>
+<p>A well known tutorial about HDR imaging with OpenCV (LearnOpenCV)
+multiplies the Mantiuk result by 3. This makes some images look better
+but it clips others completely.</p>
+<p><img src="figures/mantiuk_brightness.jpg"
+alt="Mantiuk multiplied by 3" /></p>
+<p><em>Mantiuk et al. as it comes out of OpenCV and multiplied by 3. The
+nave image becomes brighter but the windows clip. The Desk image becomes
+almost white.</em></p>
+<p>I did not change the output of any operator. I report the OpenCV
+version as it is and I chose its scale with the parameter study in
+Section 4.</p>
+<h2 id="results">7. Results</h2>
+<p>The red boxes in the first image (Linear) mark the zoomed regions.
+The zoomed crops are enlarged without interpolation so the pixels stay
+visible.</p>
+<h3 id="memorial">7.1 memorial</h3>
+<p><img src="figures/memorial_results.jpg"
+alt="Results of memorial" /></p>
+<p><img src="figures/memorial_zoom1.jpg"
+alt="Zoom of memorial, the dome" /></p>
+<p><em>memorial, the round window in the dome.</em></p>
+<p><img src="figures/memorial_zoom2.jpg"
+alt="Zoom of memorial, stained glass" /></p>
+<p><em>memorial, the stained glass windows.</em></p>
+<p>In the linear view the round window is white. All three operators
+show its frame. Drago and Reinhard also keep the ornaments around it.
+Reinhard gives the most natural image with bright windows and a visible
+wooden ceiling. Drago is a little darker. Mantiuk shows the stained
+glass with the most detail but the ceiling and the walls are flat and
+reddish because of the clamping in Section 6.4. There is also a faint
+ring around the round window.</p>
+<h3 id="nave">7.2 nave</h3>
+<p><img src="figures/nave_results.jpg" alt="Results of nave" /></p>
+<p><img src="figures/nave_zoom1.jpg" alt="Zoom of nave, windows" /></p>
+<p><em>nave, the windows on the left.</em></p>
+<p><img src="figures/nave_zoom2.jpg"
+alt="Zoom of nave, dark arches" /></p>
+<p><em>nave, the dark arches.</em></p>
+<p>nave has the largest range (28 stops). Drago shows the windows well
+but the rest of the church is very dark because the curve has to reach
+the brightest window pixel. Reinhard shows both the windows and the
+arches. However the windows are surrounded by a white glow. The glow is
+lens flare which is in the HDR image. Reinhard makes it brighter than
+the others. In Mantiuk the windows have strong colors with a blue halo
+around them and the arches are flat orange and blue patches.</p>
+<h3 id="rosette">7.3 rosette</h3>
+<p><img src="figures/rosette_results.jpg"
+alt="Results of rosette" /></p>
+<p><img src="figures/rosette_zoom1.jpg" alt="Zoom of rosette" /></p>
+<p><em>rosette, the rose window.</em></p>
+<p>The rose window is white in the linear view. Drago shows its colors
+but the wall around it is dark. Reinhard is brighter and the window is
+still detailed. Mantiuk shows the sharpest pattern in the glass. However
+the wall and the organ below it are flat.</p>
+<h3 id="vinesunset">7.4 vinesunset</h3>
+<p><img src="figures/vinesunset_results.jpg"
+alt="Results of vinesunset" /></p>
+<p><img src="figures/vinesunset_zoom1.jpg"
+alt="Zoom of vinesunset" /></p>
+<p><em>vinesunset, the sun behind the tree.</em></p>
+<p>This image has a smaller range (14.5 stops) and all three operators
+work. Drago and Reinhard are very similar and keep the dark silhouette
+of the tree. In Mantiuk the tree becomes brown and hazy since the power
+curve lifts the dark values a lot.</p>
+<h3 id="grovec-and-groved">7.5 groveC and groveD</h3>
+<p><img src="figures/groveC_results.jpg" alt="Results of groveC" /></p>
+<p><em>groveC</em></p>
+<p><img src="figures/groveD_results.jpg" alt="Results of groveD" /></p>
+<p><em>groveD</em></p>
+<p>In the two grove images the sky is visible between the trees in all
+three operators. Drago and Reinhard look similar. Mantiuk is again
+flatter.</p>
+<h3 id="summary">7.6 Summary</h3>
+<table>
+<colgroup>
+<col style="width: 33%" />
+<col style="width: 33%" />
+<col style="width: 33%" />
+</colgroup>
+<thead>
+<tr>
+<th>Operator</th>
+<th>Good</th>
+<th>Problems</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Drago et al.</td>
+<td>stable, natural colors, bright regions are kept</td>
+<td>dark parts become very dark when the range is large (nave)</td>
+</tr>
+<tr>
+<td>Reinhard &amp; Devlin</td>
+<td>the most natural images, both dark and bright parts are visible</td>
+<td>the default <code>light_adapt</code> is washed out, lens flare
+becomes brighter</td>
+</tr>
+<tr>
+<td>Mantiuk et al. (OpenCV)</td>
+<td>the most detail inside bright regions such as windows</td>
+<td>low global contrast, flat and noisy dark parts, brightness depends
+on the scale</td>
+</tr>
+</tbody>
+</table>
+<p>With the parameters I used, Reinhard and Devlin gave the best results
+on most images. Drago et al. are a close second and the safest choice
+since their default parameters already work. The OpenCV version of
+Mantiuk et al. was the weakest. I think this is a limitation of the
+implementation and not of the method since the OpenCV version reduces to
+a global power curve.</p>
+<h2 id="my-phone-iphone-13">8. My phone: iPhone 13</h2>
+<h3 id="the-two-hdr-images">8.1 The two HDR images</h3>
+<p>Both images were captured with the main camera of my Apple iPhone 13
+which has a 5.1 mm lens with a fixed aperture of f/1.6. I made them in
+the first two homeworks of this course.</p>
+<p><strong>Desk (homework 1, camera response recovery).</strong> I used
+the camera of the Adobe Lightroom app in Professional mode. The sequence
+has 9 photographs of my desk at ISO 40 with shutter times from 1/1000 to
+1/4 s in steps of one stop. They were captured as DNG files and exported
+to JPG with the same settings. The phone was resting on the desk. The
+response curve was recovered with my own implementation of Debevec and
+Malik (200 samples, λ = 50) and the 9 photographs were merged into a
+radiance map of 1600 × 1200 pixels. The scene is static so no deghosting
+was needed.</p>
+<p><strong>LivingRoom (homework 2, deghosting).</strong> I used the
+Lumina: Manual Camera app with exposure bracketing. The photographs are
+raw DNG files at ISO 32 with −2, 0 and +2 EV (1/60, 1/15 and 4/15 s).
+The phone was resting on a stack of books and I started the brackets
+with Voice Control so the phone was not touched. Since raw files are
+linear no response recovery was needed. I walked in front of the window
+while the photographs were taken, so I appear at three different places.
+The image was deghosted with my Python port of Sen et al. (2012) which
+gave the cleanest result in homework 2.</p>
+<h3 id="results-1">8.2 Results</h3>
+<p><img src="figures/Desk_results.jpg" alt="Results of Desk" /></p>
+<p><img src="figures/Desk_zoom1.jpg"
+alt="Zoom of Desk, the monitor" /></p>
+<p><em>Desk, the text on the monitor.</em></p>
+<p><img src="figures/Desk_zoom2.jpg"
+alt="Zoom of Desk, the adapter" /></p>
+<p><em>Desk, the dark adapter.</em></p>
+<p><img src="figures/LivingRoom_results.jpg"
+alt="Results of LivingRoom" /></p>
+<p><img src="figures/LivingRoom_zoom1.jpg"
+alt="Zoom of LivingRoom" /></p>
+<p><em>LivingRoom, me in front of the window.</em></p>
+<p>My phone images have only about 10 stops. Thus the linear view
+already shows most of the scene. On Desk even the text on the monitor is
+readable in the linear view. The operators make it a little lighter and
+Mantiuk reduces its contrast the most. On LivingRoom the window is
+clipped in the linear view and all three operators bring back the
+curtains. Reinhard keeps the most natural contrast. Drago gives a warmer
+and slightly flatter image which is visible on the dark adapter. Mantiuk
+is the flattest but here it does not have the problems of the church
+images. None of my pixels is below the clamping limit and a power curve
+is enough for 10 stops.</p>
+<p>In LivingRoom only one person is visible in all three results and I
+could not see any deghosting artifact after tone mapping. The second
+figure of Section 4 shows that Mantiuk would look better with a larger
+scale (0.7 to 0.8) on this image.</p>
+<h2 id="limitations-and-conclusion">9. Limitations and conclusion</h2>
+<p>I judged the results by looking at them. I did not use a quality
+metric or a user study. I also used one set of parameters for all
+images. Some images would look better with their own parameters,
+especially for Mantiuk et al.</p>
+<p>The operators are the OpenCV versions and they are not exactly the
+methods of the papers. Drago’s formula in OpenCV does not have the
+display luminance factor of the paper and all three outputs are scaled
+to 0 and 1 at the end. The OpenCV version of Mantiuk et al. uses a power
+function as the response of the visual system. This makes it a global
+power curve and it clamps the dark pixels. The results of Mantiuk et
+al. in this post should be seen as results of this implementation.</p>
+<p>My phone images have a small range compared to the Debevec images.
+They show that for about 10 stops all three operators work and the
+choice matters less.</p>
+<p>To summarize, Reinhard and Devlin with <code>light_adapt</code> = 0.5
+gave the most natural results, Drago et al. were the most stable without
+any tuning and the OpenCV version of Mantiuk et al. kept the most detail
+in the bright windows but lost the dark parts. All three run in
+milliseconds. The most useful thing I learned is reading the source code
+of a library before trusting it. The washed out Reinhard results, the
+NaN pixels, the BGR order and the global behavior of Mantiuk were all
+found in the code and not in the papers.</p>
+<h2 id="code-and-data">Code and data</h2>
+<p>The code, the script that produces the tables and figures of this
+post (<code>experiments.py</code>), my two phone HDR images with their
+exposure sequences and the results are in the submitted
+<code>hw3.zip</code>. The README file lists the dependencies and the
+commands. The Debevec images can be downloaded from his web page.</p>
+<ul>
+<li>OpenCV: <a href="https://github.com/opencv/opencv"
+class="uri">https://github.com/opencv/opencv</a>
+(<code>modules/photo/src/tonemap.cpp</code>)</li>
+<li>HDR images of Paul Debevec: <a
+href="https://www.pauldebevec.com/Research/HDR/"
+class="uri">https://www.pauldebevec.com/Research/HDR/</a></li>
+</ul>
+<h2 id="references">References</h2>
+<ol type="1">
+<li>F. Drago, K. Myszkowski, T. Annen and N. Chiba. Adaptive Logarithmic
+Mapping For Displaying High Contrast Scenes. Computer Graphics Forum
+(Eurographics), 2003.</li>
+<li>E. Reinhard and K. Devlin. Dynamic Range Reduction Inspired by
+Photoreceptor Physiology. IEEE Transactions on Visualization and
+Computer Graphics, 2005.</li>
+<li>R. Mantiuk, K. Myszkowski and H.-P. Seidel. A Perceptual Framework
+for Contrast Processing of High Dynamic Range Images. ACM Transactions
+on Applied Perception, 2006.</li>
+<li>P. E. Debevec and J. Malik. Recovering High Dynamic Range Radiance
+Maps from Photographs. SIGGRAPH 1997. (The memorial image and the method
+of my Desk image.)</li>
+<li>P. Sen, N. K. Kalantari, M. Yaesoubi, S. Darabi, D. B. Goldman and
+E. Shechtman. Robust Patch-Based HDR Reconstruction of Dynamic Scenes.
+ACM Transactions on Graphics (SIGGRAPH Asia), 2012. (Deghosting of my
+LivingRoom image.)</li>
+</ol>
+</body>
+</html>
